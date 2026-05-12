@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>My Courses | LearnFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav>
+    <a class="logo" th:href="@{/}">LearnFlow</a>
+    <div class="nav-links">
+        <a class="nav-btn" th:href="@{/}">Home</a>
+        <a class="nav-btn" th:href="@{/courses}">Courses</a>
+        <a class="nav-btn active" th:href="@{/my-courses}">My Courses</a>
+    </div>
+</nav>
+
+<div class="section">
+    <div class="section-header">
+        <span class="section-title">My Courses</span>
+    </div>
+
+    <!-- Empty state -->
+    <div class="mycourses-empty" th:if="${enrollments.isEmpty()}">
+        <i class="fa fa-graduation-cap"></i>
+        <p style="color:var(--text2);margin-bottom:1rem;">You haven't enrolled in any courses yet.</p>
+        <a class="btn-primary" th:href="@{/courses}">Browse Courses</a>
+    </div>
+
+    <!-- Enrolled courses -->
+    <div th:unless="${enrollments.isEmpty()}">
+        <div class="enrolled-card" th:each="e : ${enrollments}"
+             th:onclick="|window.location='@{/courses/}' + ${e.course.id}|">
+            <div class="enrolled-emoji" th:text="${e.course.emoji}">☕</div>
+            <div class="enrolled-info">
+                <div class="enrolled-title" th:text="${e.course.title}">Course Title</div>
+                <div class="enrolled-sub">
+                    <span th:text="${e.course.duration}">12h</span> ·
+                    <span th:text="${e.course.lessonCount}">12</span> lessons ·
+                    <span style="color:var(--text3);text-transform:capitalize;" th:text="${e.course.level}">beginner</span>
+                </div>
+                <div class="enrolled-progress">
+                    <span><span th:text="${e.completedIds.size()}">0</span> / <span th:text="${e.course.lessonCount}">12</span> lessons completed</span>
+                    <span th:style="${e.progressPercent == 100} ? 'color:var(--green)' : 'color:var(--accent)'" th:text="${e.progressPercent + '%'}">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" th:style="'width:' + ${e.progressPercent} + '%'"></div>
+                </div>
+                <div class="cert-badge" th:if="${e.completed}">
+                    <i class="fa fa-certificate"></i> Certificate Earned
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

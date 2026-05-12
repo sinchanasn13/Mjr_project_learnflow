@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>All Courses | LearnFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav>
+    <a class="logo" th:href="@{/}">LearnFlow</a>
+    <div class="nav-links">
+        <a class="nav-btn" th:href="@{/}">Home</a>
+        <a class="nav-btn active" th:href="@{/courses}">Courses</a>
+        <a class="nav-btn" th:href="@{/my-courses}">My Courses</a>
+    </div>
+</nav>
+
+<div class="section">
+    <div class="section-header">
+        <span class="section-title">All Courses</span>
+    </div>
+
+    <!-- Search & Filter -->
+    <form th:action="@{/courses}" method="get" class="filters">
+        <div class="search-wrap">
+            <i class="fa fa-search search-icon"></i>
+            <input class="search-box" type="text" name="q" placeholder="Search courses..." th:value="${q}"/>
+        </div>
+        <button type="submit" name="level" value="all" class="filter-btn" th:classappend="${level == 'all'} ? 'active'">All</button>
+        <button type="submit" name="level" value="beginner" class="filter-btn" th:classappend="${level == 'beginner'} ? 'active'">Beginner</button>
+        <button type="submit" name="level" value="intermediate" class="filter-btn" th:classappend="${level == 'intermediate'} ? 'active'">Intermediate</button>
+        <button type="submit" name="level" value="advanced" class="filter-btn" th:classappend="${level == 'advanced'} ? 'active'">Advanced</button>
+    </form>
+
+    <!-- Course Grid -->
+    <div class="course-grid" th:if="${!courses.isEmpty()}">
+        <div class="course-card" th:each="course : ${courses}" th:onclick="|window.location='@{/courses/}' + ${course.id}|">
+            <div class="course-banner">
+                <span th:text="${course.emoji}">☕</span>
+                <span class="course-badge" th:classappend="'badge-' + ${course.level}" th:text="${course.level}">beginner</span>
+            </div>
+            <div class="course-body">
+                <div class="course-title" th:text="${course.title}">Course Title</div>
+                <div class="course-desc" th:text="${course.description}">Description</div>
+                <div class="course-meta">
+                    <span><i class="fa fa-clock"></i> <span th:text="${course.duration}">12h</span></span>
+                    <span><i class="fa fa-list"></i> <span th:text="${course.lessonCount}">10</span> lessons</span>
+                </div>
+            </div>
+            <div class="course-footer">
+                <span class="enrolled-indicator" th:if="${enrolledIds.contains(course.id)}">
+                    <i class="fa fa-check-circle"></i> Enrolled
+                </span>
+                <a class="enroll-btn" th:unless="${enrolledIds.contains(course.id)}"
+                   th:href="@{/courses/{id}(id=${course.id})}">Enroll Free</a>
+            </div>
+        </div>
+    </div>
+
+    <p style="color:var(--text3);padding:2rem 0;" th:if="${courses.isEmpty()}">No courses match your search.</p>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${course.title + ' | LearnFlow'}">Course | LearnFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav>
+    <a class="logo" th:href="@{/}">LearnFlow</a>
+    <div class="nav-links">
+        <a class="nav-btn" th:href="@{/}">Home</a>
+        <a class="nav-btn active" th:href="@{/courses}">Courses</a>
+        <a class="nav-btn" th:href="@{/my-courses}">My Courses</a>
+    </div>
+</nav>
+<div class="toast success show" th:if="${toast}" th:text="${toast}"></div>
+
+<div class="section">
+    <a class="detail-back" th:href="@{/courses}"><i class="fa fa-arrow-left"></i> Back to Courses</a>
+
+    <div class="detail-layout">
+        <!-- Main Content -->
+        <div>
+            <div class="detail-banner">
+                <span th:text="${course.emoji}" style="font-size:4rem;">☕</span>
+            </div>
+            <div class="detail-title" th:text="${course.title}">Course Title</div>
+            <div class="detail-desc" th:text="${course.description}">Description here.</div>
+
+            <div class="detail-tags">
+                <span class="tag" th:each="tag : ${#strings.arraySplit(course.tags, ',')}" th:text="${tag}">Tag</span>
+            </div>
+
+            <div class="lessons-title">Course Lessons</div>
+
+            <!-- Lessons list -->
+            <div th:each="lesson, iter : ${lessons}">
+                <div th:if="${isEnrolled}">
+                    <form th:action="@{/courses/{cid}/lessons/{lid}/toggle(cid=${course.id},lid=${lesson.id})}" method="post" style="margin-bottom:0.5rem;">
+                        <button type="submit" class="lesson-item" th:classappend="${completedIds.contains(lesson.id)} ? ' completed'">
+                            <div class="lesson-num">
+                                <i class="fa fa-check" style="font-size:0.65rem" th:if="${completedIds.contains(lesson.id)}"></i>
+                                <span th:unless="${completedIds.contains(lesson.id)}" th:text="${iter.index + 1}">1</span>
+                            </div>
+                            <div class="lesson-name" th:text="${lesson.title}">Lesson Title</div>
+                            <div class="lesson-dur" th:text="${lesson.durationMinutes + 'm'}">10m</div>
+                            <div class="lesson-check">
+                                <span style="color:var(--green)" th:if="${completedIds.contains(lesson.id)}">✓</span>
+                                <span style="color:var(--text3)" th:unless="${completedIds.contains(lesson.id)}">○</span>
+                            </div>
+                        </button>
+                    </form>
+                </div>
+                <div th:unless="${isEnrolled}">
+                    <div class="lesson-item" style="margin-bottom:0.5rem;cursor:default;opacity:0.7;">
+                        <div class="lesson-num" th:text="${iter.index + 1}">1</div>
+                        <div class="lesson-name" th:text="${lesson.title}">Lesson Title</div>
+                        <div class="lesson-dur" th:text="${lesson.durationMinutes + 'm'}">10m</div>
+                        <div class="lesson-check"><span style="color:var(--text3);font-size:0.7rem">🔒</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <div class="sidebar-card">
+                <div style="font-family:'Fraunces',serif;font-size:1rem;margin-bottom:1rem;color:var(--text);">Course Overview</div>
+
+                <div class="sidebar-stat"><span>Level</span><span style="text-transform:capitalize;" th:text="${course.level}">beginner</span></div>
+                <div class="sidebar-stat"><span>Duration</span><span th:text="${course.duration}">12h</span></div>
+                <div class="sidebar-stat"><span>Lessons</span><span th:text="${course.lessonCount}">12</span></div>
+                <div class="sidebar-stat"><span>Language</span><span>Java / JS</span></div>
+                <div class="sidebar-stat"><span>Certificate</span><span style="color:var(--accent)">Yes</span></div>
+
+                <!-- Enroll button -->
+                <form th:unless="${isEnrolled}" th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+                    <button type="submit" class="sidebar-enroll">Enroll Free →</button>
+                </form>
+                <div th:if="${isEnrolled}" class="sidebar-enroll enrolled" style="text-align:center;">
+                    <i class="fa fa-check"></i> Enrolled
+                </div>
+
+                <!-- Progress bar -->
+                <div class="progress-bar-wrap" th:if="${isEnrolled}">
+                    <div class="progress-label">
+                        <span>Progress</span>
+                        <span th:text="${progress + '%'}">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" th:style="'width:' + ${progress} + '%'"></div>
+                    </div>
+                </div>
+
+                <!-- Certificate -->
+                <div th:if="${progress == 100}" style="margin-top:1rem;padding:0.75rem;background:var(--accent-bg);border:1px solid rgba(200,180,110,0.2);border-radius:var(--radius-sm);text-align:center;">
+                    <div style="font-size:1.5rem;margin-bottom:4px;">🎓</div>
+                    <div style="font-size:0.8rem;color:var(--accent);font-weight:500;">Course Complete!</div>
+                    <div style="font-size:0.72rem;color:var(--text2);margin-top:2px;">Certificate earned</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

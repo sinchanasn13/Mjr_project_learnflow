@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>LearnFlow — Online Learning Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<nav>
+    <a class="logo" th:href="@{/}">LearnFlow</a>
+    <div class="nav-links">
+        <a class="nav-btn active" th:href="@{/}">Home</a>
+        <a class="nav-btn" th:href="@{/courses}">Courses</a>
+        <a class="nav-btn" th:href="@{/my-courses}">My Courses</a>
+    </div>
+</nav>
+<div class="toast success show" th:if="${toast}" th:text="${toast}"></div>
+
+<div class="hero">
+    <div class="hero-tag"><i class="fa fa-bolt"></i> Online Learning Platform</div>
+    <h1>Learn at your own<br><em>pace &amp; flow</em></h1>
+    <p>Explore curated courses built for modern developers. Track your progress, earn certificates, and level up your skills.</p>
+    <div class="hero-btns">
+        <a class="btn-primary" th:href="@{/courses}">Browse Courses</a>
+        <a class="btn-secondary" th:href="@{/my-courses}">My Dashboard</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat"><div class="stat-num" th:text="${totalCourses}">12</div><div class="stat-label">Courses</div></div>
+    <div class="stat"><div class="stat-num" th:text="${enrolledCount}">0</div><div class="stat-label">Enrolled</div></div>
+    <div class="stat"><div class="stat-num" th:text="${completedCount}">0</div><div class="stat-label">Completed</div></div>
+    <div class="stat"><div class="stat-num" th:text="${lessonsDone}">0</div><div class="stat-label">Lessons Done</div></div>
+</div>
+
+<div class="section">
+    <div class="section-header">
+        <span class="section-title">Featured Courses</span>
+        <a class="section-link" th:href="@{/courses}">View all →</a>
+    </div>
+    <div class="course-grid">
+        <div class="course-card" th:each="course : ${featured}" th:onclick="|window.location='@{/courses/}' + ${course.id}|">
+            <div class="course-banner">
+                <span th:text="${course.emoji}">☕</span>
+                <span class="course-badge" th:classappend="'badge-' + ${course.level}" th:text="${course.level}">beginner</span>
+            </div>
+            <div class="course-body">
+                <div class="course-title" th:text="${course.title}">Course Title</div>
+                <div class="course-desc" th:text="${course.description}">Description</div>
+                <div class="course-meta">
+                    <span><i class="fa fa-clock"></i> <span th:text="${course.duration}">12h</span></span>
+                    <span><i class="fa fa-list"></i> <span th:text="${course.lessonCount}">10</span> lessons</span>
+                </div>
+            </div>
+            <div class="course-footer">
+                <a class="enroll-btn" th:href="@{/courses/{id}(id=${course.id})}">View Course</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' | LearnFlow' : 'LearnFlow'}">LearnFlow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav>
+    <a class="logo" th:href="@{/}">LearnFlow</a>
+    <div class="nav-links">
+        <a class="nav-btn" th:href="@{/}" th:classappend="${activePage=='home'} ? 'active'">Home</a>
+        <a class="nav-btn" th:href="@{/courses}" th:classappend="${activePage=='courses'} ? 'active'">Courses</a>
+        <a class="nav-btn" th:href="@{/my-courses}" th:classappend="${activePage=='mycourses'} ? 'active'">My Courses</a>
+    </div>
+</nav>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"
+     th:if="${toast != null}"
+     th:text="${toast}"
+     th:classappend="' show success'"></div>
+
+<main th:insert="~{::main-content}"></main>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
